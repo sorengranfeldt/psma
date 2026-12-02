@@ -102,6 +102,27 @@
 // january 3, 2022 | Benoit Boudeville
 //	- added ImportOnly/ExportOnly specifiers for schema attributes
 //	- upped to 5.6.4.2022
+// october 10, 2025 | Darren J Robinson
+//	- added support for PowerShell 7; engine selectable in Connectivity parameters
+//	  (Windows PowerShell 5.1 remains the default)
+//	- upped version to 6.0.1004.2025
+// october 25, 2025 | Darren J Robinson
+//	- improved type handling between the PowerShell 7 engine and .NET
+//	- fixed false missing-anchor errors on import objects that already have an error name
+//	- upped version to 6.0.1023.2025
+// october 30, 2025 | Darren J Robinson
+//	- fixed pipeline objects failing on export and password management in PowerShell 7 (#32)
+//	- improved PowerShell 7 exception handling (#33)
+//	- fixed credential parameters passed to export scripts
+//	- upped version to 6.0.1030.2025
+// november 21, 2025 | Søren Granfeldt
+//	- new simplified PSEngine; all scripts (Windows PowerShell 5.1 and PowerShell 7) run in an
+//	  out-of-process runspace
+//	- impersonation supported for both Windows PowerShell 5.1 and PowerShell 7
+//	  (WinStaDesktopAcl grants the impersonation account access to the service window station)
+//	- password management script now receives a simple PSCustomObject instead of CSEntry
+//	- removed old PowerShell engine code
+//	- upped version to 6.0.1050.2025
 // june 2, 2026 | Darren J Robinson
 //	- ECMA2Host fixes for the out-of-process PowerShell engine
 //	    - PSEngineBase.UnwrapValue now flattens PSCustomObject (and self-referencing

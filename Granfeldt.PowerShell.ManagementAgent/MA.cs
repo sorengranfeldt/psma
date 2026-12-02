@@ -92,9 +92,9 @@ namespace Granfeldt
         string PowerShell7ExecutablePath = @"C:\Program Files\PowerShell\7\pwsh.exe"; // Default PowerShell 7 path
 
         // overrideVersion lets per-operation callers (currently only Export) choose a
-        // different engine than the connector's default `SelectedPowerShellEngine`. WinPS 5.1
-        // starts ~1-2 seconds faster than pwsh 7 because it runs in-process, which matters
-        // on ECMA2Host where a new pwsh.exe is spawned for every operation.
+        // different engine than the connector's default `SelectedPowerShellEngine`. Both engines
+        // run out-of-process, but powershell.exe (WinPS 5.1) starts ~1-2 seconds faster than
+        // pwsh.exe 7, which matters on ECMA2Host where a new process is spawned for every operation.
         void EnsurePowerShellEngine(PowerShellEngineVersion? overrideVersion = null)
         {
             var versionToUse = overrideVersion ?? SelectedPowerShellEngine;
