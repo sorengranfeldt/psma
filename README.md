@@ -60,6 +60,6 @@ In order to gain a better understanding of the MA, technical introduction can be
 
 # Contributing
 
-Contributing to this project is welcomed and encouraged since the community can benefit from keeping this updated. When contributing to this repository, please first discuss the change you wish to make via the creation of an issue or getting in touch.
+Contributing to this project is welcomed and encouraged since the community can benefit from keeping this updated. When contributing to this repository, please first discuss the change you wish to make via the creation of an issue or getting in touch. See [CONTRIBUTING.md](CONTRIBUTING.md) for the branching model (feature branches are merged to `develop`; `master` is only updated on releases).
 
 Enjoy, Søren Granfeldt ([blog](http://blog.goverco.com) or [twitter](https://twitter.com/MrGranfeldt))
