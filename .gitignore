@@ -211,3 +211,6 @@ GeneratedArtifacts/
 _Pvt_Extensions/
 ModelManifest.xml
 Microsoft.MetadirectoryServicesEx.dll
+
+# Release packages are attached to GitHub releases, not committed
+*.zip
