@@ -169,5 +169,17 @@
 //	      runspace server
 //	    - added per-operation handle-count tracing to the MA constructor and Dispose
 //	- upped version to 6.1.1112.2026
+// december 16, 2026 | Søren Granfeldt
+//	- a schema property without '|' now gives a clear error instead of IndexOutOfRangeException (#43)
+//	- empty or invalid script paths give a validation message on the field instead of an
+//	  exception (#44)
+//	- updated help texts on the configuration pages to match the documentation (#48)
+//	- faster import and export loops: control keys and export status keys are checked without
+//	  regex, and attribute names per object type are cached during export (#47)
+//	- fixed: an anchor attribute name with regex special characters (e.g. '.') could make the
+//	  import skip other attributes whose names matched the pattern (#47)
+//	- script paths with spaces work; removed the note saying they do not from the Global page (#48)
+//	- new packaged MA definition (Granfeldt.PowerShell.ManagementAgent.xml) with the updated help texts
+//	- upped version to 6.1.1216.2026
 //
 // Information on assembly version numbers - http://support.microsoft.com/kb/556041

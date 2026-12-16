@@ -82,9 +82,6 @@ namespace Granfeldt
                         foreach (PSPropertyInfo p in obj.Properties)
                         {
                             string[] elements = p.Name.Split(new char[] { '|' }, StringSplitOptions.RemoveEmptyEntries);
-                            string attrName = elements[0].Trim();
-                            string attrType = elements[1].Trim();
-
                             if (elements.Length < 2)
                             {
                                 Tracer.TraceError("invalid-schema-property-name-format: '{0}'", p.Name ?? "(null)");
@@ -93,6 +90,8 @@ namespace Granfeldt
                                     "Expected 'name|type', e.g. 'accountName|string' or 'anchor-id|string'. " +
                                     "Offending property name: '" + (p.Name ?? "(null)") + "'.");
                             }
+                            string attrName = elements[0].Trim();
+                            string attrType = elements[1].Trim();
 
                             if (string.Equals(attrName, Constants.ControlValues.ObjectClass, StringComparison.OrdinalIgnoreCase))
                             {
