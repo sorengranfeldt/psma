@@ -174,5 +174,9 @@
 //	- empty or invalid script paths give a validation message on the field instead of an
 //	  exception (#44)
 //	- updated help texts on the configuration pages to match the documentation (#48)
+//	- faster import and export loops: control keys and export status keys are checked without
+//	  regex, and attribute names per object type are cached during export (#47)
+//	- fixed: an anchor attribute name with regex special characters (e.g. '.') could make the
+//	  import skip other attributes whose names matched the pattern (#47)
 //
 // Information on assembly version numbers - http://support.microsoft.com/kb/556041
