@@ -79,50 +79,28 @@ namespace Granfeldt
             try
             {
                 Tracer.Enter("validateconfigparameters");
+                ParameterValidationResult failure = null;
                 if (page == ConfigParameterPage.Connectivity)
                 {
-                    string schemaScriptFilename = Path.GetFullPath(configParameters[Constants.Parameters.SchemaScript].Value);
-                    if (!File.Exists(schemaScriptFilename))
-                    {
-                        return new ParameterValidationResult(ParameterValidationResultCode.Failure, string.Format("Can not find or access Schema script '{0}'. Please make sure that the FIM Synchronization Service service account can read and access this file.", schemaScriptFilename), Constants.Parameters.SchemaScript);
-                    }
+                    failure = ValidateFilePath(configParameters, Constants.Parameters.SchemaScript, "Schema script", null);
+                    if (failure != null) return failure;
 
                     // Validate PowerShell 7 path if selected
-                     if (configParameters.Contains(Constants.Parameters.PowerShellVersion) &&
+                    if (configParameters.Contains(Constants.Parameters.PowerShellVersion) &&
                         configParameters[Constants.Parameters.PowerShellVersion]?.Value == "PowerShell 7")
                     {
-                        if (!configParameters.Contains(Constants.Parameters.PowerShell7ExecutablePath) ||
-                            string.IsNullOrWhiteSpace(configParameters[Constants.Parameters.PowerShell7ExecutablePath]?.Value))
-                        {
-                            return new ParameterValidationResult(ParameterValidationResultCode.Failure, 
-                                "PowerShell 7 Executable Path is required when PowerShell 7 is selected.", 
-                                Constants.Parameters.PowerShell7ExecutablePath);
-                        }
-                        
-                        string powershell7ExecutableFilename = Path.GetFullPath(configParameters[Constants.Parameters.PowerShell7ExecutablePath].Value);
-                        if (!File.Exists(powershell7ExecutableFilename))
-                        {
-                            return new ParameterValidationResult(ParameterValidationResultCode.Failure, string.Format("Can not find or access PowerShell 7 executable '{0}'. Please make sure that the FIM Synchronization Service service account can read and access this file.", powershell7ExecutableFilename), Constants.Parameters.PowerShell7ExecutablePath);
-                        }
+                        failure = ValidateFilePath(configParameters, Constants.Parameters.PowerShell7ExecutablePath, "PowerShell 7 executable",
+                            "PowerShell 7 Executable Path is required when PowerShell 7 is selected.");
+                        if (failure != null) return failure;
                     }
                 }
                 if (page == ConfigParameterPage.Global)
                 {
-                    string importScriptFilename = Path.GetFullPath(configParameters[Constants.Parameters.ImportScript].Value);
-                    if (!File.Exists(importScriptFilename))
-                    {
-                        return new ParameterValidationResult(ParameterValidationResultCode.Failure, string.Format("Can not find or access Import script '{0}'. Please make sure that the FIM Synchronization Service service account can read and access this file.", importScriptFilename), Constants.Parameters.ImportScript);
-                    }
-                    string exportScriptFilename = Path.GetFullPath(configParameters[Constants.Parameters.ExportScript].Value);
-                    if (!File.Exists(exportScriptFilename))
-                    {
-                        return new ParameterValidationResult(ParameterValidationResultCode.Failure, string.Format("Can not find or access Export script '{0}'. Please make sure that the FIM Synchronization Service service account can read and access this file.", exportScriptFilename), Constants.Parameters.ExportScript);
-                    }
-                    string passwordManagementScriptFilename = Path.GetFullPath(configParameters[Constants.Parameters.PasswordManagementScript].Value);
-                    if (!File.Exists(passwordManagementScriptFilename))
-                    {
-                        return new ParameterValidationResult(ParameterValidationResultCode.Failure, string.Format("Can not find or access Password Management script '{0}'. Please make sure that the FIM Synchronization Service service account can read and access this file.", passwordManagementScriptFilename), Constants.Parameters.PasswordManagementScript);
-                    }
+                    failure = ValidateFilePath(configParameters, Constants.Parameters.ImportScript, "Import script", null)
+                        ?? ValidateFilePath(configParameters, Constants.Parameters.ExportScript, "Export script", null)
+                        ?? ValidateFilePath(configParameters, Constants.Parameters.PasswordManagementScript, "Password Management script",
+                            "Password Management Script must be specified. If you do not use password management, point to an empty script.");
+                    if (failure != null) return failure;
                 }
             }
             catch (Exception ex)
@@ -135,6 +113,41 @@ namespace Granfeldt
                 Tracer.Exit("validateconfigparameters");
             }
             return new ParameterValidationResult(ParameterValidationResultCode.Success, "", "");
+        }
+
+        /// <summary>
+        /// Validates that a configuration parameter contains a path to an existing file.
+        /// Returns null if the path is valid, otherwise a failure result on the parameter.
+        /// </summary>
+        static ParameterValidationResult ValidateFilePath(System.Collections.ObjectModel.KeyedCollection<string, ConfigParameter> configParameters, string parameterName, string displayName, string emptyMessage)
+        {
+            string value = configParameters.Contains(parameterName) ? configParameters[parameterName]?.Value : null;
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return new ParameterValidationResult(ParameterValidationResultCode.Failure,
+                    emptyMessage ?? string.Format("{0} must be specified.", displayName),
+                    parameterName);
+            }
+
+            string fullPath;
+            try
+            {
+                fullPath = Path.GetFullPath(value);
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException)
+            {
+                return new ParameterValidationResult(ParameterValidationResultCode.Failure,
+                    string.Format("The path of the {0} '{1}' is not valid: {2}", displayName, value, ex.Message),
+                    parameterName);
+            }
+
+            if (!File.Exists(fullPath))
+            {
+                return new ParameterValidationResult(ParameterValidationResultCode.Failure,
+                    string.Format("Can not find or access {0} '{1}'. Please make sure that the FIM Synchronization Service service account can read and access this file.", displayName, fullPath),
+                    parameterName);
+            }
+            return null;
         }
         public void InitializeConfigParameters(System.Collections.ObjectModel.KeyedCollection<string, ConfigParameter> configParameters)
         {
